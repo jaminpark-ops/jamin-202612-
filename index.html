@@ -670,9 +670,16 @@
         row.appendChild(bg);
         row.appendChild(blockOverlay);
 
+        const designerOrder = { "Selly": 0, "Rian": 1, "Hexa": 2 };
         const weekEvents = events
           .filter(e => e.start <= weekEndStr && e.end >= weekStartStr)
-          .sort((a, b) => a.start.localeCompare(b.start) || b.end.localeCompare(a.end));
+          .sort((a, b) => {
+            const da = designerOrder[a.designer] ?? 9;
+            const db = designerOrder[b.designer] ?? 9;
+            if (da !== db) return da - db; // 1순위: 디자이너별 그룹 (Selly → Rian → Hexa)
+            if (a.type !== b.type) return a.type === "leave" ? -1 : 1; // 2순위: 같은 디자이너 내 연차 상단
+            return a.start.localeCompare(b.start) || b.end.localeCompare(a.end); // 3순위: 시작일 순
+          });
 
         const evLayer = document.createElement("div");
         evLayer.className = "week-events";
